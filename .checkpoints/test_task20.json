@@ -1,0 +1,17 @@
+{
+  "checkpoint_id": "test_task20",
+  "created_at": "2026-05-07T12:13:39.425719",
+  "last_warehouse_timestamp": "2026-05-07T00:00:00",
+  "last_department_timestamp": "2026-05-07T00:00:00",
+  "last_his_timestamp": "2026-05-07T00:00:00",
+  "last_warehouse_hash": "9d0f9e307a807371f81f4d967abe85e0",
+  "last_department_hash": "2d2f37581f95c6a68149b252b00a7a65",
+  "last_his_hash": "1d9f736c0329de1a1558aa06380a34c5",
+  "total_records_processed": 3,
+  "metadata": {
+    "alignment_mode": "date",
+    "warehouse_count": 1,
+    "department_count": 1,
+    "his_count": 1
+  }
+}

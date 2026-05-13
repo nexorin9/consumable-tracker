@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告查看 - 耗材三系统一致性检测器</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>耗材三系统一致性检测器</h1>
+            <nav>
+                <a href="/">仪表盘</a>
+                <a href="/rules">规则配置</a>
+                <a href="/report" class="active">报告查看</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <div class="section-header">
+                    <h2>已生成报告</h2>
+                    <button onclick="refreshReports()" class="btn btn-secondary">刷新</button>
+                </div>
+
+                <div id="reports-list" class="reports-grid">
+                    {% if reports %}
+                        {% for report in reports %}
+                        <div class="report-card">
+                            <div class="report-name">{{ report.name }}</div>
+                            <div class="report-meta">
+                                <span>{{ report.size }} bytes</span>
+                                <span>{{ report.modified }}</span>
+                            </div>
+                            <div class="report-actions">
+                                <a href="/report/{{ report.path }}" target="_blank" class="btn btn-small">查看</a>
+                                <button onclick="downloadReport('{{ report.path }}')" class="btn btn-small">下载</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <p>暂无报告，请先运行检测生成报告</p>
+                            <a href="/" class="btn btn-primary">前往仪表盘</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="section" style="margin-top: 2rem;">
+                    <h3>生成新报告</h3>
+                    <div class="form-group">
+                        <label>统计周期</label>
+                        <select id="report-period">
+                            <option value="day">按日</option>
+                            <option value="week">按周</option>
+                            <option value="month" selected>按月</option>
+                        </select>
+                    </div>
+                    <button onclick="generateReport()" class="btn btn-primary">生成报告</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/report_viewer.js"></script>
+</body>
+</html>

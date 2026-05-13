@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  consumable-tracker:
+    build: .
+    container_name: consumable-tracker
+    volumes:
+      # 持久化数据库
+      - ./data:/app/data
+      # 持久化导出结果
+      - ./exports:/app/exports
+      # 持久化日志
+      - ./logs:/app/logs
+    environment:
+      - DB_PATH=/app/data/consumables.db
+      - EXPORT_DIR=/app/exports
+    command: >
+      check
+      --warehouse-csv /app/data/sample_warehouse.csv
+      --department-csv /app/data/sample_department.csv
+      --his-csv /app/data/sample_his.csv
+      --output /app/exports/report.html
+    profiles:
+      - run-once
+
+  consumable-tracker-interactive:
+    build: .
+    container_name: consumable-tracker-interactive
+    volumes:
+      - ./data:/app/data
+      - ./exports:/app/exports
+      - ./logs:/app/logs
+    environment:
+      - DB_PATH=/app/data/consumables.db
+      - EXPORT_DIR=/app/exports
+    stdin_open: true
+    tty: true
+    command: ["python", "-m", "consumable_tracker", "--help"]

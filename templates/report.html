@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>耗材三系统一致性检测报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .summary-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .summary-item .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a73e8;
+        }
+        .summary-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .summary-item.warning .value { color: #f57c00; }
+        .summary-item.danger .value { color: #d32f2f; }
+        .summary-item.success .value { color: #388e3c; }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-normal { background: #e8f5e9; color: #388e3c; }
+        .badge-warning { background: #fff3e0; color: #f57c00; }
+        .badge-severe { background: #ffebee; color: #d32f2f; }
+        .alert-list {
+            list-style: none;
+        }
+        .alert-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid;
+        }
+        .alert-warning {
+            background: #fff3e0;
+            border-color: #f57c00;
+        }
+        .alert-severe {
+            background: #ffebee;
+            border-color: #d32f2f;
+        }
+        .footer {
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            padding: 20px;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        .detail-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 8px 0;
+        }
+        .qty-cell {
+            font-weight: 600;
+            text-align: center;
+        }
+        .qty-warehouse { color: #1a73e8; }
+        .qty-department { color: #388e3c; }
+        .qty-his { color: #f57c00; }
+        .attribution-section { margin-top: 20px; }
+        .attribution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .attr-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .attr-item .attr-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .attr-item .attr-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .attr-delay .attr-value { color: #0288d1; }
+        .attr-coding .attr-value { color: #7b1fa2; }
+        .attr-billing .attr-value { color: #d32f2f; }
+        .attr-stock .attr-value { color: #f57c00; }
+        .attr-unknown .attr-value { color: #757575; }
+        .attribution-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .attribution-table th, .attribution-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .attribution-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        .attr-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .attr-badge-delay { background: #e1f5fe; color: #0288d1; }
+        .attr-badge-coding { background: #f3e5f5; color: #7b1fa2; }
+        .attr-badge-billing { background: #ffebee; color: #d32f2f; }
+        .attr-badge-stock { background: #fff3e0; color: #f57c00; }
+        .attr-badge-unknown { background: #f5f5f5; color: #757575; }
+        .attr-badge-high { background: #c8e6c9; color: #2e7d32; }
+        .attr-badge-medium { background: #fff9c4; color: #f57f17; }
+        .attr-badge-low { background: #ffcdd2; color: #c62828; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>耗材三系统一致性检测报告</h1>
+            <div class="subtitle">
+                <div>检测周期：{{ period_start }} ~ {{ period_end }}</div>
+                <div>生成时间：{{ generated_at }} | 检测耗材数：{{ total_consumables }}</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">一、检测汇总</div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="value">{{ total_periods }}</div>
+                    <div class="label">检测时段数</div>
+                </div>
+                <div class="summary-item success">
+                    <div class="value">{{ normal_count }}</div>
+                    <div class="label">正常</div>
+                </div>
+                <div class="summary-item warning">
+                    <div class="value">{{ warning_count }}</div>
+                    <div class="label">警告</div>
+                </div>
+                <div class="summary-item danger">
+                    <div class="value">{{ severe_count }}</div>
+                    <div class="label">严重</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value">{{ "%.1f"|format(pass_rate) }}%</div>
+                    <div class="label">通过率</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">二、三系统消耗量对比图</div>
+            {% if has_chart_data %}
+            <div class="chart-container">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+            {% else %}
+            <div class="no-data">暂无图表数据</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-title">三、不一致明细</div>
+            {% if discrepancy_details %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>耗材名称</th>
+                        <th>时段</th>
+                        <th>库房系统</th>
+                        <th>申领系统</th>
+                        <th>HIS计费</th>
+                        <th>最大偏差</th>
+                        <th>级别</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in discrepancy_details %}
+                    <tr>
+                        <td>{{ item.consumable_name }}</td>
+                        <td>{{ item.period }}</td>
+                        <td class="qty-cell qty-warehouse">{{ "%.0f"|format(item.warehouse_qty) }}</td>
+                        <td class="qty-cell qty-department">{{ "%.0f"|format(item.department_qty) }}</td>
+                        <td class="qty-cell qty-his">{{ "%.0f"|format(item.his_qty) }}</td>
+                        <td>{{ "%.1f"|format(item.max_diff) }}</td>
+                        <td>
+                            {% if item.severity == 'severe' %}
+                            <span class="badge badge-severe">严重</span>
+                            {% elif item.severity == 'warning' %}
+                            <span class="badge badge-warning">警告</span>
+                            {% else %}
+                            <span class="badge badge-normal">正常</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">所有检测均通过，未发现不一致</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-title">四、超阈值告警</div>
+            {% if alert_items %}
+            <ul class="alert-list">
+                {% for alert in alert_items %}
+                <li class="alert-item alert-{{ alert.level }}">
+                    <strong>{{ alert.consumable_name }}</strong> ({{ alert.period }})
+                    <br>{{ alert.message }}
+                    {% if alert.triggered_rules %}
+                    <br><small>触发规则：{{ alert.triggered_rules|join(', ') }}</small>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="no-data">无超阈值告警</div>
+            {% endif %}
+        </div>
+
+        {% if attribution_summary %}
+        <div class="card">
+            <div class="card-title">五、差异归因分析</div>
+            <div class="attribution-grid">
+                <div class="attr-item attr-delay">
+                    <div class="attr-value">{{ attribution_summary.delay_count }}</div>
+                    <div class="attr-label">数据延迟</div>
+                </div>
+                <div class="attr-item attr-coding">
+                    <div class="attr-value">{{ attribution_summary.coding_error_count }}</div>
+                    <div class="attr-label">编码错误</div>
+                </div>
+                <div class="attr-item attr-billing">
+                    <div class="attr-value">{{ attribution_summary.billing_error_count }}</div>
+                    <div class="attr-label">计费差错</div>
+                </div>
+                <div class="attr-item attr-stock">
+                    <div class="attr-value">{{ attribution_summary.stock_discrepancy_count }}</div>
+                    <div class="attr-label">盘盈盘亏</div>
+                </div>
+                <div class="attr-item attr-unknown">
+                    <div class="attr-value">{{ attribution_summary.unknown_count }}</div>
+                    <div class="attr-label">未知原因</div>
+                </div>
+            </div>
+
+            {% if attribution_results %}
+            <table class="attribution-table">
+                <thead>
+                    <tr>
+                        <th>耗材名称</th>
+                        <th>时段</th>
+                        <th>归因类型</th>
+                        <th>置信度</th>
+                        <th>说明</th>
+                        <th>建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in attribution_results %}
+                    <tr>
+                        <td>{{ item.consumable_name }}</td>
+                        <td>{{ item.period }}</td>
+                        <td>
+                            {% if item.attribution_type == 'delay' %}
+                            <span class="attr-badge attr-badge-delay">数据延迟</span>
+                            {% elif item.attribution_type == 'coding_error' %}
+                            <span class="attr-badge attr-badge-coding">编码错误</span>
+                            {% elif item.attribution_type == 'billing_error' %}
+                            <span class="attr-badge attr-badge-billing">计费差错</span>
+                            {% elif item.attribution_type == 'stock_discrepancy' %}
+                            <span class="attr-badge attr-badge-stock">盘盈盘亏</span>
+                            {% else %}
+                            <span class="attr-badge attr-badge-unknown">未知</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.confidence == 'high' %}
+                            <span class="attr-badge attr-badge-high">高</span>
+                            {% elif item.confidence == 'medium' %}
+                            <span class="attr-badge attr-badge-medium">中</span>
+                            {% else %}
+                            <span class="attr-badge attr-badge-low">低</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.explanation[:50] }}...</td>
+                        <td>{{ item.suggestions[0] if item.suggestions else '' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            <p>耗材三系统一致性检测器 | 仅供内部使用</p>
+        </div>
+    </div>
+
+    <script>
+        {% if has_chart_data %}
+        const chartLabels = {{ chart_labels | tojson }};
+        const warehouseData = {{ warehouse_data | tojson }};
+        const departmentData = {{ department_data | tojson }};
+        const hisData = {{ his_data | tojson }};
+
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [
+                    {
+                        label: '库房系统',
+                        data: warehouseData,
+                        borderColor: '#1a73e8',
+                        backgroundColor: 'rgba(26, 115, 232, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: '申领系统',
+                        data: departmentData,
+                        borderColor: '#388e3c',
+                        backgroundColor: 'rgba(56, 142, 60, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'HIS计费',
+                        data: hisData,
+                        borderColor: '#f57c00',
+                        backgroundColor: 'rgba(245, 124, 0, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: '消耗数量'
+                        }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>

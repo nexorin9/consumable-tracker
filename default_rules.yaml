@@ -1,0 +1,53 @@
+# 耗材三系统一致性检测规则配置
+# 用于定义不同耗材类别的检测阈值
+
+rules:
+  # 全局默认规则
+  - id: 1
+    consumable_id: null
+    category: ""
+    absolute_threshold: 10
+    relative_threshold: 0.05
+    ratio_warning: 0.10
+    ratio_severe: 0.20
+    is_active: true
+
+  # 植入类耗材规则（更严格）
+  - id: 2
+    consumable_id: null
+    category: "implant"
+    absolute_threshold: 5
+    relative_threshold: 0.03
+    ratio_warning: 0.08
+    ratio_severe: 0.15
+    is_active: true
+
+  # 一次性耗材规则（相对宽松）
+  - id: 3
+    consumable_id: null
+    category: "disposable"
+    absolute_threshold: 20
+    relative_threshold: 0.08
+    ratio_warning: 0.15
+    ratio_severe: 0.25
+    is_active: true
+
+  # 检验耗材规则
+  - id: 4
+    consumable_id: null
+    category: "lab"
+    absolute_threshold: 15
+    relative_threshold: 0.06
+    ratio_warning: 0.12
+    ratio_severe: 0.22
+    is_active: true
+
+  # 高值耗材规则（最严格）
+  - id: 5
+    consumable_id: null
+    category: "high_value"
+    absolute_threshold: 3
+    relative_threshold: 0.02
+    ratio_warning: 0.05
+    ratio_severe: 0.10
+    is_active: true

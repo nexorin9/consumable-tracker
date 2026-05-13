@@ -1,0 +1,64 @@
+# Environment and virtual environments
+.env
+venv/
+.venv/
+env/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+coverage/
+.tox/
+.nox/
+
+# Linting and type checking
+.mypy_cache/
+.ruff_cache/
+.ruff_cache/
+.vscode/
+.idea/
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Data and databases
+*.db
+*.sqlite
+*.sqlite3
+data/*.csv
+data/*.xlsx
+!data/sample_*.csv
+!data/sample_*.xlsx
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project specific
+score.json
+progress.txt
+*.bak
+*~
+
+# Node.js (if any)
+node_modules/
+
+# Build outputs
+*.whl

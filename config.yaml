@@ -1,0 +1,31 @@
+# 耗材三系统一致性检测器 - 配置文件
+
+# 数据库配置
+database:
+  path: "consumables.db"
+  backup_enabled: true
+  backup_interval_hours: 24
+
+# 检测规则配置
+detection:
+  default_threshold: 0.05  # 默认允许5%偏差
+  alignment_mode: "date"   # date 或 month
+  enable_incremental: true
+
+# 报告配置
+report:
+  output_dir: "exports"
+  html_template: "templates/report.html"
+  include_charts: true
+
+# 导出配置
+export:
+  excel_include_normal: false
+  csv_encoding: "utf-8-sig"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: "logs/check.log"
+  max_size_mb: 10
+  backup_count: 5

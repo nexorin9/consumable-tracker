@@ -1,0 +1,11 @@
+hospital_code,warehouse_code,billing_code,department_code,name,spec,unit,category,default_threshold
+HC001,WH001,BILL001,DEPT001,一次性注射器,5ml,支,disposable,0.05
+HC002,WH002,BILL002,DEPT002,一次性输液器,普通型,根,disposable,0.05
+HC003,WH003,BILL003,DEPT003,医用纱布,10cm×10cm,块,disposable,0.05
+HC004,WH004,BILL004,DEPT004,医用酒精,75%,瓶,reagent,0.05
+HC005,WH005,BILL005,DEPT005,一次性手套,中号,只,disposable,0.05
+HC006,WH006,BILL006,DEPT006,静脉留置针,22G,根,implant,0.05
+HC007,WH007,BILL007,DEPT007,导尿包,成人型,套,disposable,0.05
+HC008,WH008,BILL008,DEPT008,心电监护电极,成人,片,device,0.05
+HC009,WH009,BILL009,DEPT009,血糖试纸,稳豪型,条,reagent,0.05
+HC010,WH010,BILL010,DEPT010,医用口罩,N95,个,disposable,0.05

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规则配置 - 耗材三系统一致性检测器</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>耗材三系统一致性检测器</h1>
+            <nav>
+                <a href="/">仪表盘</a>
+                <a href="/rules" class="active">规则配置</a>
+                <a href="/report">报告查看</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <div class="section-header">
+                    <h2>检测规则</h2>
+                    <button onclick="showAddRuleForm()" class="btn btn-primary">添加规则</button>
+                </div>
+
+                <div id="add-rule-form" class="form-container" style="display: none;">
+                    <h3>添加新规则</h3>
+                    <form id="rule-form">
+                        <div class="form-group">
+                            <label>规则名称</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>耗材类别</label>
+                            <input type="text" name="category" placeholder="如：检验耗材">
+                        </div>
+                        <div class="form-group">
+                            <label>检测类型</label>
+                            <select name="check_type">
+                                <option value="absolute">绝对偏差</option>
+                                <option value="relative">相对偏差</option>
+                                <option value="ratio">比率</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>阈值</label>
+                            <input type="number" name="threshold" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>严重级别</label>
+                            <select name="severity">
+                                <option value="正常">正常</option>
+                                <option value="警告">警告</option>
+                                <option value="严重">严重</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea name="description"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">保存</button>
+                            <button type="button" onclick="hideAddRuleForm()" class="btn btn-secondary">取消</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="rules-table-container" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>规则名称</th>
+                                <th>耗材类别</th>
+                                <th>检测类型</th>
+                                <th>阈值</th>
+                                <th>级别</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rules-table-body">
+                            <tr><td colspan="7" class="loading">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/rules_config.js"></script>
+</body>
+</html>
